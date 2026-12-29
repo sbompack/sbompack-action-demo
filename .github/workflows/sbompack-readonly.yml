@@ -1,0 +1,19 @@
+name: SBOMPack Read-Only Summary Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  readonly-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify contents:read graceful comment fallback
+        uses: sbompack/sbompack-action@v1
+        with:
+          comment-pr: 'true'
+          fail-on: none

@@ -1,0 +1,33 @@
+name: SBOMPack Compliance Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  sbompack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run SBOMPack PR Compliance Check
+        id: sbompack
+        uses: sbompack/sbompack-action@v1
+        with:
+          badge-json-path: .sbompack/badge.json
+          report-json-path: .sbompack/report.json
+
+      - name: Print summary outputs
+        run: |
+          echo "risk-level=${{ steps.sbompack.outputs.risk-level }}"
+          echo "total-packages=${{ steps.sbompack.outputs.total-packages }}"
+          echo "added-packages=${{ steps.sbompack.outputs.added-packages }}"
+          echo "high-cve-count=${{ steps.sbompack.outputs.high-cve-count }}"
+          echo "strong-copyleft-count=${{ steps.sbompack.outputs.strong-copyleft-count }}"
+          echo "muted-dev-cve-count=${{ steps.sbompack.outputs.muted-dev-cve-count }}"
+          cat .sbompack/badge.json
