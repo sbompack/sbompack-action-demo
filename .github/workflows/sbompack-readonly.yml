@@ -1,4 +1,4 @@
-name: SBOMPack Read-Only Summary Check
+name: SBOMPack Read-Only & Policy Gate Verification
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  readonly-summary:
+  readonly-and-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,3 +17,17 @@ jobs:
         with:
           comment-pr: 'true'
           fail-on: none
+
+      - name: Verify fail-on=high-or-copyleft (introduced) exits non-zero
+        id: strict_gate
+        continue-on-error: true
+        uses: sbompack/sbompack-action@v1
+        with:
+          comment-pr: 'false'
+          fail-on: high-or-copyleft
+          fail-on-scope: introduced
+
+      - name: Assert strict gate caught introduced risk
+        run: |
+          echo "strict_gate outcome=${{ steps.strict_gate.outcome }}"
+          test "${{ steps.strict_gate.outcome }}" = "failure"
